@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NovaHealth AI | Diabetes Risk Assessment</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] },
+                    colors: {
+                        brand: { 50: '#eff6ff', 100: '#dbeafe', 500: '#3b82f6', 600: '#2563eb', 900: '#1e3a8a' }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom UI Enhancements */
+        body { background-color: #f8fafc; overflow-x: hidden; }
+        .glass-panel { background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.4); }
+        .input-field { padding-left: 2.75rem; }
+        .icon-wrapper { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: #94a3b8; pointer-events: none; }
+        
+        /* Background decorative blobs */
+        .blob { position: absolute; filter: blur(80px); z-index: -1; opacity: 0.6; }
+        .blob-1 { top: -10%; left: -10%; width: 500px; height: 500px; background: #dbeafe; border-radius: 50%; }
+        .blob-2 { bottom: -10%; right: -10%; width: 600px; height: 600px; background: #e0e7ff; border-radius: 50%; }
+        
+        /* Animations */
+        @keyframes fade-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fade-in 0.6s ease-out forwards; }
+    </style>
+</head>
+<body class="min-h-screen text-slate-800 flex flex-col items-center justify-center py-12 px-4 sm:px-6 lg:px-8 relative">
+
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+
+    <div class="max-w-5xl w-full glass-panel rounded-3xl shadow-2xl overflow-hidden animate-fade-in flex flex-col md:flex-row relative z-10">
+
+        <div class="md:w-5/12 bg-gradient-to-br from-brand-900 to-blue-900 text-white p-10 flex flex-col justify-between relative overflow-hidden">
+            <div class="absolute inset-0 opacity-10" style="background-image: radial-gradient(#fff 1px, transparent 1px); background-size: 20px 20px;"></div>
+            
+            <div class="relative z-10">
+                <div class="flex items-center gap-3 mb-12">
+                    <div class="w-10 h-10 rounded-lg bg-white/20 flex items-center justify-center backdrop-blur-sm border border-white/30">
+                        <i class="fa-solid fa-dna text-xl"></i>
+                    </div>
+                    <span class="text-xl font-bold tracking-wide">NovaHealth <span class="font-light text-brand-100">AI</span></span>
+                </div>
+
+                <h1 class="text-4xl font-extrabold mb-4 leading-tight">Predictive<br>Endocrine<br>Analytics.</h1>
+                <p class="text-brand-100 text-lg mb-8 font-light leading-relaxed">
+                    Powered by a SMOTE-balanced Gradient Boosting ensemble to deliver clinical-grade risk assessments.
+                </p>
+            </div>
+
+            <div class="relative z-10 space-y-4">
+                <div class="flex items-center gap-4 bg-white/10 p-4 rounded-xl border border-white/10">
+                    <i class="fa-solid fa-shield-halved text-brand-100 text-xl"></i>
+                    <div>
+                        <p class="font-semibold text-sm">HIPAA Compliant UI</p>
+                        <p class="text-xs text-brand-100/70">Data is processed locally.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="md:w-7/12 p-8 md:p-12 relative">
+            
+            {% if prediction_text %}
+                <div class="mb-8 p-6 rounded-2xl border 
+                    {% if 'Detected' in prediction_text %} bg-red-50 border-red-200 shadow-red-100 shadow-lg
+                    {% elif 'Pre-Diabetic' in prediction_text %} bg-amber-50 border-amber-200 shadow-amber-100 shadow-lg
+                    {% else %} bg-emerald-50 border-emerald-200 shadow-emerald-100 shadow-lg {% endif %}">
+                    
+                    <div class="flex items-center gap-5">
+                        <div class="w-14 h-14 rounded-full flex items-center justify-center text-2xl
+                            {% if 'Detected' in prediction_text %} bg-red-100 text-red-600
+                            {% elif 'Pre-Diabetic' in prediction_text %} bg-amber-100 text-amber-600
+                            {% else %} bg-emerald-100 text-emerald-600 {% endif %}">
+                            {% if 'Detected' in prediction_text %} <i class="fa-solid fa-triangle-exclamation"></i>
+                            {% elif 'Pre-Diabetic' in prediction_text %} <i class="fa-solid fa-circle-exclamation"></i>
+                            {% else %} <i class="fa-solid fa-check"></i> {% endif %}
+                        </div>
+                        <div>
+                            <p class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">AI Model Diagnosis</p>
+                            <h2 class="text-2xl font-black text-slate-800">{{ prediction_text }}</h2>
+                        </div>
+                    </div>
+                </div>
+            {% else %}
+                <div class="mb-8">
+                    <h2 class="text-2xl font-bold text-slate-800">Patient Parameters</h2>
+                    <p class="text-sm text-slate-500 mt-1">Input the 6 primary clinical metrics below.</p>
+                </div>
+            {% endif %}
+
+<form action="/predict" method="post" id="predictionForm" class="space-y-6">
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    
+                    <div class="relative">
+                        <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Age Bracket</label>
+                        <div class="relative">
+                            <i class="fa-regular fa-calendar icon-wrapper"></i>
+                            <select name="age" required class="w-full bg-white border border-slate-200 text-slate-700 rounded-xl py-3 pr-4 input-field focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-all shadow-sm appearance-none cursor-pointer">
+                                <option value="" disabled selected hidden>Select patient age...</option>
+                                <option value="[0-10)">0 - 10 years</option>
+                                <option value="[10-20)">10 - 20 years</option>
+                                <option value="[20-30)">20 - 30 years</option>
+                                <option value="[30-40)">30 - 40 years</option>
+                                <option value="[40-50)">40 - 50 years</option>
+                                <option value="[50-60)">50 - 60 years</option>
+                                <option value="[60-70)">60 - 70 years</option>
+                                <option value="[70-80)">70 - 80 years</option>
+                                <option value="[80-90)">80 - 90 years</option>
+                                <option value="[90-100)">90 - 100 years</option>
+                            </select>
+                            <i class="fa-solid fa-chevron-down absolute right-4 top-1/2 transform -translate-y-1/2 text-slate-400 text-xs pointer-events-none"></i>
+                        </div>
+                    </div>
+
+                    <div class="relative">
+                        <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Hospital Days</label>
+                        <div class="relative">
+                            <i class="fa-solid fa-bed-pulse icon-wrapper"></i>
+                            <input type="number" name="time_in_hospital" min="1" max="14" placeholder="e.g., 3" required class="w-full bg-white border border-slate-200 text-slate-700 rounded-xl py-3 pr-4 input-field focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-all shadow-sm">
+                        </div>
+                    </div>
+
+                    <div class="relative">
+                        <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Medications</label>
+                        <div class="relative">
+                            <i class="fa-solid fa-pills icon-wrapper"></i>
+                            <input type="number" name="num_medications" min="1" max="100" placeholder="e.g., 15" required class="w-full bg-white border border-slate-200 text-slate-700 rounded-xl py-3 pr-4 input-field focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-all shadow-sm">
+                        </div>
+                    </div>
+
+                    <div class="relative">
+                        <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Lab Procedures</label>
+                        <div class="relative">
+                            <i class="fa-solid fa-vial icon-wrapper"></i>
+                            <input type="number" name="num_lab_procedures" min="1" max="150" placeholder="e.g., 43" required class="w-full bg-white border border-slate-200 text-slate-700 rounded-xl py-3 pr-4 input-field focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-all shadow-sm">
+                        </div>
+                    </div>
+
+                    <div class="relative">
+                        <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Diagnoses Count</label>
+                        <div class="relative">
+                            <i class="fa-solid fa-file-medical icon-wrapper"></i>
+                            <input type="number" name="number_diagnoses" min="1" max="20" placeholder="e.g., 7" required class="w-full bg-white border border-slate-200 text-slate-700 rounded-xl py-3 pr-4 input-field focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-all shadow-sm">
+                        </div>
+                    </div>
+
+                    <div class="relative">
+                        <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Max Glucose</label>
+                        <div class="relative">
+                            <i class="fa-solid fa-droplet icon-wrapper"></i>
+                            <select name="max_glu_serum" required class="w-full bg-white border border-slate-200 text-slate-700 rounded-xl py-3 pr-4 input-field focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-all shadow-sm appearance-none cursor-pointer">
+                                <option value="" disabled selected hidden>Select glucose level...</option>
+                                <option value="None">None (Not Measured)</option>
+                                <option value="Norm">Normal</option>
+                                <option value=">200">Greater than 200</option>
+                                <option value=">300">Greater than 300</option>
+                            </select>
+                            <i class="fa-solid fa-chevron-down absolute right-4 top-1/2 transform -translate-y-1/2 text-slate-400 text-xs pointer-events-none"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-4">
+                    <button type="submit" id="submitBtn" class="w-full bg-brand-600 hover:bg-brand-500 text-white font-bold py-4 rounded-xl shadow-lg hover:shadow-brand-500/30 transition-all duration-300 transform flex justify-center items-center gap-3 group">
+                        <span id="btnText">Analyze Patient Data</span>
+                        <i id="btnIcon" class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+                        <i id="loadingSpinner" class="fa-solid fa-circle-notch fa-spin hidden"></i>
+                    </button>
+                </div>
+            </form>
+
+        </div>
+    </div>
+
+    <div class="mt-8 text-slate-400 text-sm font-medium">
+        System Operational • Gradient Boosting Ensemble V2
+    </div>
+
+    <script>
+        document.getElementById('predictionForm').addEventListener('submit', function(e) {
+            // Prevent immediate submission
+            e.preventDefault();
+            
+            const btnText = document.getElementById('btnText');
+            const btnIcon = document.getElementById('btnIcon');
+            const spinner = document.getElementById('loadingSpinner');
+            const submitBtn = document.getElementById('submitBtn');
+
+            // Change UI to loading state
+            btnText.innerText = "Running AI Models...";
+            btnIcon.classList.add('hidden');
+            spinner.classList.remove('hidden');
+            submitBtn.classList.add('opacity-80', 'cursor-not-allowed');
+            
+            // Wait 1.2 seconds for the "AI feel", then submit
+            setTimeout(() => {
+                this.submit();
+            }, 1200);
+        });
+    </script>
+</body>
+</html>
